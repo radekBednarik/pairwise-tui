@@ -45,12 +45,12 @@ export const OPTION_FIELDS: ActiveOptionField[] = [
 
 export const AI_MODELS: AiModel[] = [
 	"claude-haiku-5-5",
-	"claude-sonnet-5-5",
-	"claude-opus-5-5",
+	"claude-sonnet-5-6",
+	"claude-opus-5-6",
 	"claude-fable-5-2",
 ];
 
-export const DEFAULT_AI_MODEL: AiModel = "claude-sonnet-5-5";
+export const DEFAULT_AI_MODEL: AiModel = "claude-sonnet-5-6";
 
 /** The field Tab moves to from `field`, wrapping after the last one. */
 export function nextOptionField(field: ActiveOptionField): ActiveOptionField {

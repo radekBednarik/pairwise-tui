@@ -45,7 +45,7 @@ test("missing config file yields the defaults", async () => {
 		fileTemplate: "model_{timestamp}",
 	});
 	expect(s.themeName).toBe("tokyonight-dark");
-	expect(s.aiModel).toBe("claude-sonnet-5-5");
+	expect(s.aiModel).toBe("claude-sonnet-5-6");
 	expect(s.promptOnGenerate).toBe(false);
 	expect(s.autoUpdate).toBe(true);
 });
@@ -56,7 +56,7 @@ test("saved settings are read back unchanged", async () => {
 		outputConfig: { filePath: "./cases.md", format: "md" as const },
 		modelStorage: { storagePath: "/tmp", fileTemplate: "m_{timestamp}" },
 		themeName: "tokyonight-storm",
-		aiModel: "claude-opus-5-5" as const,
+		aiModel: "claude-opus-5-6" as const,
 		promptOnGenerate: true,
 		autoUpdate: false,
 	};
@@ -75,12 +75,21 @@ test("an unknown output format falls back to txt", async () => {
 
 test("a saved retired opus model is upgraded to its successor", async () => {
 	await writeConfig(JSON.stringify({ aiModel: "claude-opus-5" }));
-	expect((await loadSettings()).aiModel).toBe("claude-opus-5-5");
+	expect((await loadSettings()).aiModel).toBe("claude-opus-5-6");
 });
 
 test("a saved retired sonnet model is upgraded to its successor", async () => {
 	await writeConfig(JSON.stringify({ aiModel: "claude-sonnet-5" }));
-	expect((await loadSettings()).aiModel).toBe("claude-sonnet-5-5");
+	expect((await loadSettings()).aiModel).toBe("claude-sonnet-5-6");
+});
+
+test("saved opus 5.5 and sonnet 5.5 models are upgraded to 5.6", async () => {
+	await writeConfig(JSON.stringify({ aiModel: "claude-opus-5-5" }));
+	expect((await loadSettings()).aiModel).toBe("claude-opus-5-6");
+	// Sonnet 5.6 is also the default, so only the Opus half above can tell a
+	// carry-over from a reset.
+	await writeConfig(JSON.stringify({ aiModel: "claude-sonnet-5-5" }));
+	expect((await loadSettings()).aiModel).toBe("claude-sonnet-5-6");
 });
 
 test("a saved retired haiku model is upgraded to its successor", async () => {
@@ -113,24 +122,24 @@ test("a carried-over fable model is written back as its successor", async () => 
 test("a retired model whose successor was also retired follows the chain", () => {
 	const retired = {
 		"model-a": "model-b",
-		"model-b": "claude-opus-5-5",
+		"model-b": "claude-opus-5-6",
 	};
-	expect(resolveAiModel("model-a", "claude-sonnet-5-5", retired)).toBe(
-		"claude-opus-5-5",
+	expect(resolveAiModel("model-a", "claude-sonnet-5-6", retired)).toBe(
+		"claude-opus-5-6",
 	);
 });
 
 test("a retired model that maps to a model no longer offered falls back to the default", () => {
 	const retired = { "model-a": "model-gone" };
-	expect(resolveAiModel("model-a", "claude-sonnet-5-5", retired)).toBe(
-		"claude-sonnet-5-5",
+	expect(resolveAiModel("model-a", "claude-sonnet-5-6", retired)).toBe(
+		"claude-sonnet-5-6",
 	);
 });
 
 test("a cycle in the retired-model map falls back to the default", () => {
 	const retired = { "model-a": "model-b", "model-b": "model-a" };
-	expect(resolveAiModel("model-a", "claude-sonnet-5-5", retired)).toBe(
-		"claude-sonnet-5-5",
+	expect(resolveAiModel("model-a", "claude-sonnet-5-6", retired)).toBe(
+		"claude-sonnet-5-6",
 	);
 });
 
@@ -141,7 +150,7 @@ test("a saved haiku 5.5 model is read back unchanged", async () => {
 
 test("an unknown ai model falls back to the default model", async () => {
 	await writeConfig(JSON.stringify({ aiModel: "gpt-9" }));
-	expect((await loadSettings()).aiModel).toBe("claude-sonnet-5-5");
+	expect((await loadSettings()).aiModel).toBe("claude-sonnet-5-6");
 });
 
 test("a combination order outside 1-6 falls back to 2", async () => {

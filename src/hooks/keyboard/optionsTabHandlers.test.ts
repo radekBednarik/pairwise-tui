@@ -25,7 +25,7 @@ function harness(overrides: {
 		randomize: false,
 		caseSensitive: false,
 	};
-	let aiModel: AiModel = overrides.aiModel ?? "claude-sonnet-5-5";
+	let aiModel: AiModel = overrides.aiModel ?? "claude-sonnet-5-6";
 	let promptOnGenerate = overrides.promptOnGenerate ?? false;
 	let autoUpdate = overrides.autoUpdate ?? true;
 	let checks = 0;
@@ -132,13 +132,13 @@ test("Enter toggles the save-on-generate prompt", () => {
 test("Enter on the ai model field cycles through the models and wraps", () => {
 	const h = harness({ activeOptionField: "aiModel" });
 	handleOptionsTabKeys(RETURN, h.actions);
-	expect(h.result().aiModel).toBe("claude-opus-5-5");
+	expect(h.result().aiModel).toBe("claude-opus-5-6");
 	handleOptionsTabKeys(RETURN, h.actions);
 	expect(h.result().aiModel).toBe("claude-fable-5-2");
 	handleOptionsTabKeys(RETURN, h.actions);
 	expect(h.result().aiModel).toBe("claude-haiku-5-5");
 	handleOptionsTabKeys(RETURN, h.actions);
-	expect(h.result().aiModel).toBe("claude-sonnet-5-5");
+	expect(h.result().aiModel).toBe("claude-sonnet-5-6");
 });
 
 test("keys other than Enter are not handled", () => {

@@ -70,7 +70,7 @@ test("reads the text block that follows leading thinking blocks", async () => {
 	const client = fakeClient({
 		content: [thinking, thinking, text(MODEL_JSON)] as Anthropic.ContentBlock[],
 	});
-	const result = await generateModel("x", "key", "claude-sonnet-5-5", client);
+	const result = await generateModel("x", "key", "claude-sonnet-5-6", client);
 
 	expect(result.parameters).toEqual([
 		{ name: "Browser", values: ["Chrome", "Firefox"] },
@@ -84,7 +84,7 @@ test("reads the text block that follows leading thinking blocks", async () => {
 test("a refusal is reported as an error", async () => {
 	const client = fakeClient({ stop_reason: "refusal" });
 	await expect(
-		generateModel("x", "key", "claude-sonnet-5-5", client),
+		generateModel("x", "key", "claude-sonnet-5-6", client),
 	).rejects.toThrow("declined");
 });
 
@@ -94,8 +94,20 @@ test("hitting max_tokens tells the user how to recover", async () => {
 		content: [thinking] as Anthropic.ContentBlock[],
 	});
 	await expect(
-		generateModel("x", "key", "claude-sonnet-5-5", client),
+		generateModel("x", "key", "claude-sonnet-5-6", client),
 	).rejects.toThrow("shorter, more focused description");
+});
+
+// Sonnet 5.6 and Opus 5.6 can end this way with HTTP 200, and the text may be
+// missing, cut off, or valid JSON of the wrong shape, so it must not be used.
+test("output that failed schema enforcement is discarded, even if it parses", async () => {
+	const client = fakeClient({
+		stop_reason: "schema_enforcement_failed",
+		content: [text(MODEL_JSON)] as Anthropic.ContentBlock[],
+	});
+	await expect(
+		generateModel("x", "key", "claude-opus-5-6", client),
+	).rejects.toThrow("did not match the expected format");
 });
 
 test("a response without a text block is rejected", async () => {
@@ -103,7 +115,7 @@ test("a response without a text block is rejected", async () => {
 		content: [thinking] as Anthropic.ContentBlock[],
 	});
 	await expect(
-		generateModel("x", "key", "claude-sonnet-5-5", client),
+		generateModel("x", "key", "claude-sonnet-5-6", client),
 	).rejects.toThrow("Unexpected response format");
 });
 
@@ -112,7 +124,7 @@ test("text that is not valid JSON is rejected", async () => {
 		content: [text("not json")] as Anthropic.ContentBlock[],
 	});
 	await expect(
-		generateModel("x", "key", "claude-sonnet-5-5", client),
+		generateModel("x", "key", "claude-sonnet-5-6", client),
 	).rejects.toThrow("Failed to parse Claude response");
 });
 
@@ -155,7 +167,7 @@ test("the default client sends the 2026-10-21 API version and a bearer key", asy
 	expect(request?.headers.get("x-api-key")).toBeNull();
 
 	const body = JSON.parse(request?.body ?? "{}");
-	expect(body.model).toBe("claude-sonnet-5-5");
+	expect(body.model).toBe("claude-sonnet-5-6");
 	expect(body.max_tokens).toBe(64000);
 	expect(body.stream).toBe(true);
 	expect(body.output_config.effort).toBe("high");
