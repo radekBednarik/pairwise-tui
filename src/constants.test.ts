@@ -12,24 +12,26 @@ test("Tab moves to the next options field and wraps to the first", () => {
 	expect(nextOptionField("none")).toBe("filepath");
 });
 
-test("the selectable AI models are Haiku, Sonnet, Opus 5.5 and Fable 5.2, in that order", () => {
+test("the selectable AI models are Haiku 5.5, Sonnet 5.6, Opus 5.6 and Fable 5.2, in that order", () => {
 	expect(AI_MODELS).toEqual([
 		"claude-haiku-5-5",
-		"claude-sonnet-5-5",
-		"claude-opus-5-5",
+		"claude-sonnet-5-6",
+		"claude-opus-5-6",
 		"claude-fable-5-2",
 	]);
 });
 
 test("every selectable AI model has a display label", () => {
+	expect(AI_MODEL_LABELS["claude-sonnet-5-6"]).toBe("Sonnet 5.6");
+	expect(AI_MODEL_LABELS["claude-opus-5-6"]).toBe("Opus 5.6");
 	expect(AI_MODEL_LABELS["claude-fable-5-2"]).toBe("Fable 5.2");
 	for (const model of AI_MODELS) {
 		expect(AI_MODEL_LABELS[model]).toBeTruthy();
 	}
 });
 
-test("the default AI model stays Sonnet 5.5", () => {
-	expect(DEFAULT_AI_MODEL).toBe("claude-sonnet-5-5");
+test("the default AI model is Sonnet 5.6", () => {
+	expect(DEFAULT_AI_MODEL).toBe("claude-sonnet-5-6");
 });
 
 test("the update fields come after the AI model, before leaving the fields", () => {

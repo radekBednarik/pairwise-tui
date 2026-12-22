@@ -89,7 +89,9 @@ function asThemeName(value: unknown, fallback: string): string {
 // ones alone, because resolveAiModel follows the chain.
 const RETIRED_AI_MODELS: Record<string, string> = {
 	"claude-opus-5": "claude-opus-5-5",
+	"claude-opus-5-5": "claude-opus-5-6",
 	"claude-sonnet-5": "claude-sonnet-5-5",
+	"claude-sonnet-5-5": "claude-sonnet-5-6",
 	"claude-haiku-4-5": "claude-haiku-5-5",
 	"claude-fable-5-1": "claude-fable-5-2",
 };

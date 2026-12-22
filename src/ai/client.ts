@@ -57,9 +57,11 @@ Sub-models (use sparingly, only when a parameter group clearly needs deeper cove
 Respond with JSON matching the provided schema. Each constraint is one PICT constraint string ending with a semicolon.
 Use empty arrays for "submodels" and "constraints" when none are needed.`;
 
-// The API enforces this shape (structured outputs), so the response text is
-// always parseable JSON. Numeric and string limits (order >= 1, non-empty
-// names) are not expressible here and are still checked after parsing.
+// The API enforces this shape (structured outputs). When a model never manages
+// to match it, the response ends with stop_reason "schema_enforcement_failed"
+// and must be discarded; generateModel checks for that. Numeric and string
+// limits (order >= 1, non-empty names) are not expressible here and are still
+// checked after parsing.
 const MODEL_SCHEMA = {
 	type: "object",
 	properties: {
@@ -93,17 +95,17 @@ const MODEL_SCHEMA = {
 	additionalProperties: false,
 };
 
-// Every supported model runs adaptive thinking (always on for Opus 5.5 and
-// Fable 5.2, which reject disabling it, and on by default for Haiku 5.5 and
-// Sonnet 5.5, so no `thinking` field is sent), and
-// thinking tokens count toward max_tokens. The request is streamed because
-// the SDK refuses non-streaming requests above ~21k max_tokens; 64k leaves
-// ample room for thinking plus the JSON while staying well below the 128k
-// every supported model allows. Only tokens actually generated are billed.
+// Every supported model runs adaptive thinking (always on for Sonnet 5.6,
+// Opus 5.6 and Fable 5.2, which reject disabling it, and on by default for
+// Haiku 5.5, so no `thinking` field is sent), and thinking tokens count
+// toward max_tokens. The request is streamed because the SDK refuses
+// non-streaming requests above ~21k max_tokens; 64k leaves ample room for
+// thinking plus the JSON while staying well below the 128k every supported
+// model allows. Only tokens actually generated are billed.
 const MAX_TOKENS = 64000;
 
-// Pinned so every model thinks equally hard: Sonnet 5.5 and Fable 5.2 default
-// to "high", but Opus 5.5 and Haiku 5.5 default to "medium".
+// Pinned so every model thinks equally hard: Fable 5.2 defaults to "high",
+// but Haiku 5.5, Sonnet 5.6 and Opus 5.6 default to "medium".
 const EFFORT = "high";
 
 /** The slice of the Anthropic client used here, injectable for tests. */
@@ -144,6 +146,12 @@ export async function generateModel(
 	if (message.stop_reason === "max_tokens") {
 		throw new Error(
 			"Claude ran out of output space before finishing the model. Try a shorter, more focused description.",
+		);
+	}
+
+	if (message.stop_reason === "schema_enforcement_failed") {
+		throw new Error(
+			"Claude's response did not match the expected format. Please try again.",
 		);
 	}
 

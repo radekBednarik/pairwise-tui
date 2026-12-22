@@ -5,8 +5,8 @@ import { AI_MODEL_LABELS, type AiModel } from "../types";
 // has a description here. The model list in the help then needs no edit.
 const AI_MODEL_DESCRIPTIONS: Record<AiModel, string> = {
 	"claude-haiku-5-5": "fastest and lowest cost, for simple scenarios",
-	"claude-sonnet-5-5": "balanced speed and capability",
-	"claude-opus-5-5": "more capable, for complex scenarios",
+	"claude-sonnet-5-6": "balanced speed and capability",
+	"claude-opus-5-6": "more capable, for complex scenarios",
 	"claude-fable-5-2": "most capable, slowest and highest cost",
 };
 
@@ -346,8 +346,8 @@ export const DOC_CHAPTERS: DocChapter[] = [
 			"── Notes ────────────────────────────────────────────────",
 			"",
 			"  - AI fill generates parameters, values, sub-models, and PICT constraints.",
-			"  - Fable 5.2 requires 30-day data retention; organizations on",
-			"    zero data retention (ZDR) cannot use it.",
+			"  - Opus 5.6 and Fable 5.2 require 30-day data retention;",
+			"    organizations on zero data retention (ZDR) cannot use them.",
 			"  - Existing parameters, sub-models, and constraints are replaced when AI fill runs.",
 		],
 	},
